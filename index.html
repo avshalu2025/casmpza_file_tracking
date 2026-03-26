@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAS Malampuzha – File Location Tracker</title>
+<script>
+let allData = [], filtered = [];
+
+function loadData() {
+  fetch('data.json')
+    .then(res => res.json())
+    .then(json => {
+      allData = json.map((row,i) => {
+        const k = Object.keys(row);
+        return {
+          sl:       row[k[0]] || (i+1),
+          almirah:  String(row[k[1]]||'').trim(),
+          rack:     String(row[k[2]]||'').trim(),
+          location: String(row[k[3]]||'').trim(),
+          fileType: String(row[k[4]]||'').trim(),
+          fileName: String(row[k[5]]||'').trim(),
+        };
+      });
+
+      if (String(allData[0].sl).toLowerCase().includes('sl')) allData.shift();
+
+      filtered = allData;
+      render();
+    });
+}
+
+function render() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td>${r.sl}</td>
+      <td>${r.almirah}</td>
+      <td>${r.rack}</td>
+      <td>${r.location}</td>
+      <td>${r.fileType}</td>
+      <td>${r.fileName}</td>
+    </tr>
+  `).join('');
+}
+
+window.onload = loadData;
+</script>
+</head>
+<body>
+<h2>CAS File Tracker</h2>
+<table border="1">
+<thead>
+<tr>
+<th>Sl</th><th>Almirah</th><th>Rack</th><th>Location</th><th>Type</th><th>Name</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</body>
+</html>
